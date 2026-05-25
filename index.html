@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Task Board</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <nav class="navbar" aria-label="Primary navigation">
+      <a class="brand" href="#" aria-label="Task Board home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" role="img">
+            <path d="M5 6.5h14M5 12h10M5 17.5h7" />
+          </svg>
+        </span>
+        <span>Task Board</span>
+      </a>
+      <div class="nav-actions">
+        <div class="palette" aria-label="Accent color">
+          <button class="swatch swatch-emerald" type="button" data-accent="emerald" aria-label="Use emerald accent"></button>
+          <button class="swatch swatch-ocean" type="button" data-accent="ocean" aria-label="Use ocean accent"></button>
+          <button class="swatch swatch-rose" type="button" data-accent="rose" aria-label="Use rose accent"></button>
+        </div>
+        <button class="icon-only" id="densityToggle" type="button" aria-label="Use compact layout" title="Density">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <button class="icon-only" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Theme">
+          <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+          </svg>
+          <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.5 14.7A8.5 8.5 0 0 1 9.3 3.5 8.5 8.5 0 1 0 20.5 14.7Z" />
+          </svg>
+        </button>
+        <button class="primary-button" id="openTaskModal" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span>New Task</span>
+        </button>
+      </div>
+    </nav>
+
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Simple task visibility</p>
+          <h1>Plan, move, finish.</h1>
+        </div>
+        <section class="stats" aria-label="Task statistics">
+          <div>
+            <span id="totalCount">0</span>
+            <p>Total</p>
+          </div>
+          <div>
+            <span id="activeCount">0</span>
+            <p>Active</p>
+          </div>
+          <div>
+            <span id="donePercent">0%</span>
+            <p>Done</p>
+          </div>
+          <div>
+            <span id="overdueCount">0</span>
+            <p>Overdue</p>
+          </div>
+        </section>
+      </header>
+
+      <section class="progress-panel" aria-label="Completion progress">
+        <div>
+          <p>Progress</p>
+          <strong id="progressLabel">0 of 0 complete</strong>
+        </div>
+        <div class="progress-track">
+          <span id="progressFill"></span>
+        </div>
+      </section>
+
+      <section class="toolbar" aria-label="Board tools">
+        <label class="search-field">
+          <span class="sr-only">Search tasks</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input id="searchInput" type="search" placeholder="Search tasks or notes..." autocomplete="off" />
+        </label>
+        <select id="priorityFilter" aria-label="Filter by priority">
+          <option value="all">All priorities</option>
+          <option value="high">High priority</option>
+          <option value="medium">Medium priority</option>
+          <option value="low">Low priority</option>
+        </select>
+        <select id="sortSelect" aria-label="Sort tasks">
+          <option value="updated">Recently updated</option>
+          <option value="due">Due date</option>
+          <option value="priority">Priority</option>
+          <option value="title">Title</option>
+        </select>
+        <button class="secondary-button" id="clearComplete" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15" />
+          </svg>
+          <span>Clear Complete</span>
+        </button>
+      </section>
+
+      <section class="board" aria-label="Task board">
+        <article class="column" data-status="todo">
+          <div class="column-header">
+            <h2>Todo</h2>
+            <span class="count" id="todoCount">0</span>
+          </div>
+          <div class="task-list" id="todoList" data-status="todo" aria-label="Todo tasks"></div>
+        </article>
+
+        <article class="column" data-status="doing">
+          <div class="column-header">
+            <h2>Doing</h2>
+            <span class="count" id="doingCount">0</span>
+          </div>
+          <div class="task-list" id="doingList" data-status="doing" aria-label="Doing tasks"></div>
+        </article>
+
+        <article class="column" data-status="complete">
+          <div class="column-header">
+            <h2>Complete</h2>
+            <span class="count" id="completeCount">0</span>
+          </div>
+          <div class="task-list" id="completeList" data-status="complete" aria-label="Complete tasks"></div>
+        </article>
+      </section>
+    </main>
+
+    <dialog class="task-modal" id="taskModal">
+      <form class="modal-panel" id="taskForm" method="dialog">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">Task details</p>
+            <h2 id="modalTitle">New Task</h2>
+          </div>
+          <button class="icon-only" id="closeTaskModal" type="button" aria-label="Close dialog" title="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <input id="editingTaskId" type="hidden" />
+
+        <label class="field">
+          <span>Title</span>
+          <input id="taskTitle" type="text" maxlength="90" placeholder="Read chapter 4" required />
+        </label>
+
+        <label class="field">
+          <span>Notes</span>
+          <textarea id="taskNotes" maxlength="420" rows="4" placeholder="Add context, links, or reminders"></textarea>
+        </label>
+
+        <div class="form-grid">
+          <label class="field">
+            <span>Status</span>
+            <select id="taskStatus">
+              <option value="todo">Todo</option>
+              <option value="doing">Doing</option>
+              <option value="complete">Complete</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Priority</span>
+            <select id="taskPriority">
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="low">Low</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Due date</span>
+            <input id="taskDueDate" type="date" />
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button class="secondary-button" id="cancelTask" type="button">Cancel</button>
+          <button class="primary-button" type="submit">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+            <span>Save Task</span>
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <template id="taskTemplate">
+      <div class="task-card" draggable="true">
+        <div class="task-card-top">
+          <span class="priority-pill"></span>
+          <span class="due-pill"></span>
+        </div>
+        <h3 class="task-title"></h3>
+        <p class="task-notes"></p>
+        <div class="task-actions">
+          <button class="icon-button advance-task" type="button" aria-label="Move task forward" title="Move forward">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </button>
+          <button class="icon-button duplicate-task" type="button" aria-label="Duplicate task" title="Duplicate">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 8h11v11H8zM5 16H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h10a1 1 0 0 1 1 1v1" />
+            </svg>
+          </button>
+          <button class="icon-button edit-task" type="button" aria-label="Edit task" title="Edit">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+            </svg>
+          </button>
+          <button class="icon-button delete-task" type="button" aria-label="Delete task" title="Delete">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </template>
+
+    <script src="script.js"></script>
+  </body>
+</html>
